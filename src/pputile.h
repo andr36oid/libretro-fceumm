@@ -26,6 +26,15 @@ if (X1 >= 2) {
 
 	pixdata |= ppulut3[XOffset | (atlatch << 3)];
 
+#ifdef FCEU_BG_NEON
+	{
+		/* Each byte holds the left pen in its low nibble. Read the
+		 * current palette before writing this group of eight pixels. */
+		uint8x8_t pairs = vcreate_u8(pixdata);
+		uint8x8_t pens = vzip1_u8(vand_u8(pairs, vdup_n_u8(15)), vshr_n_u8(pairs, 4));
+		vst1_u8(P, vqtbl1_u8(vld1q_u8(PALRAM), pens));
+	}
+#else
 	{
 		/* All eight pens are fetched before any store: P may alias
 		 * PALRAM (both uint8_t), so interleaving would serialise each
@@ -47,6 +56,7 @@ if (X1 >= 2) {
 		P[6] = p6;
 		P[7] = p7;
 	}
+#endif
 	P += 8;
 }
 

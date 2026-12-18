@@ -38,6 +38,11 @@
 #include        "video.h"
 #include        "input.h"
 
+#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(MSB_FIRST)
+#include <arm_neon.h>
+#define FCEU_BG_NEON
+#endif
+
 #ifdef HAVE_HDPACK
 #include        "hdpack/hdpack.h"
 #endif
